@@ -1,0 +1,175 @@
+/*
+    mcp.dlg — Stata MCP 제어판
+
+    호출:  db mcp   (또는 mcp)
+
+    탭 둘:
+      「Stata MCP」 평소 쓰는 것 — 연결 · 열기(변수 창 · push 앱 · 사용법) · 업데이트
+      「설정」      가끔 바꾸는 것 — 포트 · 자동 종료 · 업데이트 확인 · 관리(도움말 DB · 제거)
+
+    각 버튼은 onpush(program ...) 으로 아래 PROGRAM 블록을 실행하고,
+    PROGRAM 은 put 으로 명령을 조립한 뒤 stata directive 로 실행한다.
+    연결 · 열기 버튼은 「설정」 탭의 포트 값을 읽는다 (건드리지 않으면 서버 8080 · 드론 자동).
+
+    체크 상자 · 숫자 칸은 지금 설정을 읽어 오지 않는다 (열 때마다 기본값) — 지금 값은 「상태 보기」(mcp_setup, status).
+
+    의존 ado:  mcp_setup, mcp_uninstall, mcp_watchdog
+*/
+
+VERSION 17.0
+
+POSITION . . 380 262
+
+DIALOG main, label("Stata MCP 제어판") tabtitle("Stata MCP")
+BEGIN
+  GROUPBOX gb_conn   10    5   360   84,  label("연결")
+  BUTTON   bt_conn   20    25  108   24,  label("연결")            ///
+             onpush(program do_connect)
+  BUTTON   bt_reset  136   25  108   24,  label("다시 연결")        ///
+             onpush(program do_reset)
+  BUTTON   bt_down   252   25  108   24,  label("연결 끊기")        ///
+             onpush(program do_shutdown)
+  BUTTON   bt_stat   20    55  340   24,  label("상태 보기")        ///
+             onpush(program do_status)
+
+  GROUPBOX gb_open   10    95  360   56,  label("열기")
+  BUTTON   bt_vars   20    115 108   24,  label("변수 창")          ///
+             onpush(program do_vars)
+  BUTTON   bt_push   136   115 108   24,  label("push 앱")         ///
+             onpush(program do_push)
+  BUTTON   bt_guide  252   115 108   24,  label("사용법")           ///
+             onpush(program do_guide)
+
+  GROUPBOX gb_upd    10    157 360   96,  label("업데이트")
+  BUTTON   bt_upd    20    177 340   24,  label("새 버전으로 업데이트")  ///
+             onpush(program do_update)
+  TEXT     tx_upd1   20    207 340   .,   label("Stata 와 Claude 를 모두 종료하고 트레이(메뉴 막대)의")
+  TEXT     tx_upd2   20    225 340   .,   label("아이콘이 사라진 뒤, Stata 를 켜고 연결하기 전에 누르세요.")
+END
+
+DIALOG settings, tabtitle("설정")
+BEGIN
+  GROUPBOX gb_port   10    5   360   56,  label("포트 (다음 연결부터 적용)")
+  TEXT     tx_bp     20    28  40    .,   label("서버:")
+  SPINNER  sp_bp     62    26  62    .,   default(8080) min(1) max(65535)
+  TEXT     tx_dp     150   28  40    .,   label("드론:")
+  SPINNER  sp_dp     192   26  62    .,   default(0) min(0) max(65535)
+  TEXT     tx_dp0    262   28  98    .,   label("(0 = 자동)")
+
+  GROUPBOX gb_wd     10    67  360   56,  label("자동 종료")
+  CHECKBOX ck_wd     20    89  172   .,   label("Stata 를 끄면 서버도 종료") default(1)
+  TEXT     tx_gr     196   91  56    .,   label("대기(초):")
+  SPINNER  sp_gr     252   89  48    .,   default(1) min(0) max(3600)
+  BUTTON   bt_wd     308   87  52    24,  label("적용")             ///
+             onpush(program do_watchdog)
+
+  GROUPBOX gb_uc     10    129 360   56,  label("업데이트 확인")
+  CHECKBOX ck_uc     20    151 280   .,   label("연결할 때 새 버전 · 공지 확인") default(1)
+  BUTTON   bt_uc     308   149 52    24,  label("적용")             ///
+             onpush(program do_updatecheck)
+
+  GROUPBOX gb_adm    10    191 360   56,  label("관리")
+  BUTTON   bt_setup  20    211 165   24,  label("도움말 DB 다시 받기")  ///
+             onpush(program do_setup)
+  BUTTON   bt_uninst 195   211 165   24,  label("제거")             ///
+             onpush(program do_uninstall)
+END
+
+/* 하단은 닫기만 — 연결/재시작/종료는 위 버튼이 담당 */
+CANCEL can1, label("닫기")
+HELP   hlp1, view("help mcp_setup")
+
+PROGRAM do_connect
+BEGIN
+  put "mcp_setup, bridgeport("
+  put settings.sp_bp
+  put ") droneport("
+  put settings.sp_dp
+  put ")"
+  stata
+END
+
+PROGRAM do_reset
+BEGIN
+  put "mcp_setup, reset bridgeport("
+  put settings.sp_bp
+  put ") droneport("
+  put settings.sp_dp
+  put ")"
+  stata
+END
+
+PROGRAM do_shutdown
+BEGIN
+  put "mcp_setup, shutdown"
+  stata
+END
+
+PROGRAM do_status
+BEGIN
+  put "mcp_setup, status bridgeport("
+  put settings.sp_bp
+  put ")"
+  stata
+END
+
+PROGRAM do_vars
+BEGIN
+  put "view browse http://127.0.0.1:"
+  put settings.sp_bp
+  put "/vars"
+  stata
+END
+
+PROGRAM do_push
+BEGIN
+  put "view browse http://127.0.0.1:"
+  put settings.sp_bp
+  put "/pushes"
+  stata
+END
+
+PROGRAM do_guide
+BEGIN
+  put "view browse https://mhjung0822.github.io/stata-mcp/guide/"
+  stata
+END
+
+PROGRAM do_update
+BEGIN
+  put "mcp_setup, update"
+  stata
+END
+
+PROGRAM do_setup
+BEGIN
+  put "mcp_setup, updatedb"
+  stata
+END
+
+PROGRAM do_uninstall
+BEGIN
+  put "mcp_uninstall"
+  stata
+END
+
+PROGRAM do_watchdog
+BEGIN
+  put "mcp_watchdog, grace("
+  put settings.sp_gr
+  put ") enabled("
+  put settings.ck_wd
+  put ")"
+  stata
+END
+
+PROGRAM do_updatecheck
+BEGIN
+  if settings.ck_uc {
+    put "mcp_setup, updatecheck(on)"
+  }
+  if !settings.ck_uc {
+    put "mcp_setup, updatecheck(off)"
+  }
+  stata
+END
