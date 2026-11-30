@@ -336,7 +336,8 @@ program _mcp_stage_apply, rclass
     *   plus/jar/helpdb_skip — help DB 거절 표시의 옛 자리 (help DB 는 이제 업데이트가 받아 온다)
     *   ~/.stata_mcp/notice_marketplace — 0.14.1 의 마켓플레이스 안내 끄기 (0.14.2 엔 그 안내 없음)
     *   ~/.stata_mcp/skip_update — 베타에서 잠깐 쓴 "되돌린 판까지 알림 끄기" (없앰)
-    *   plus/jar/javapath 는 지우지 않는다 — Mac 채팅용 커넥터(mcpb)가 아직 이 파일로 Stata 내장 Java 를 찾는다
+    *   plus/jar/javapath — 옛 Java 프록시(채팅용 mcpb 의 launch.sh)가 Stata 내장 Java 를 찾던 파일. 연결이 더는 안 쓴다
+    *     (Mac 채팅용 mcpb 는 javapath 가 없으면 시스템 java 로 폴백한다 — 마켓플레이스 플러그인은 원래 안 씀)
     local oldp `"`c(sysdir_plus)'jar/stata_mcp.properties"'
     capture confirm file `"`oldp'"'
     if !_rc {
@@ -346,6 +347,7 @@ program _mcp_stage_apply, rclass
         if !_rc capture erase `"`oldp'"'
     }
     capture erase `"`c(sysdir_plus)'jar/helpdb_skip"'
+    capture erase `"`c(sysdir_plus)'jar/javapath"'
     capture erase `"`dir'/notice_marketplace"'
     capture erase `"`dir'/skip_update"'
     if `ko' di as text "[Stata-MCP] v`ver' 로 바꿨습니다"
