@@ -10,8 +10,8 @@
 *!   mcp_uninstall, confirm all // + 설정/지침 데이터까지
 *!
 *! 제거 방식 (confirm):
-*!   1) ado uninstall stata-mcp  — 단일 설치면 파일 + stata.trk 추적 정리.
-*!      중복 설치면 이름이 모호(rc 101)라 무해 실패 →
+*!   1) mcp_stage, trkclean → ado uninstall "stata-mcp" — 중복 기록을 한 건으로 줄인 뒤 파일 + stata.trk 추적 정리
+*!      (이름은 따옴표 필수 — 맨 이름은 "-" 때문에 r(101))
 *!   2) 직접 erase  — c(sysdir_plus) 의 정확한 경로로 잔여 파일 확실히 제거.
 *!
 *! 주의: 공백 포함 경로(Application Support)를 sub-program 인자로 넘기면
@@ -123,8 +123,10 @@ program mcp_uninstall
     _mcp_unreg_menu
     global MCP_MENU_REGISTERED ""
 
-    * net 추적 정리 (단일 설치면 파일+trk; 중복이면 모호=무해 실패)
-    capture ado uninstall stata-mcp
+    * net 추적 정리 — 중복 기록을 최신 한 건으로 줄인 뒤 지운다. 이름은 따옴표로: 맨 이름(stata-mcp)은 "-" 때문에
+    * Stata 가 변수 목록으로 읽어 늘 r(101) "varlist not allowed" 였다 (11-30 실측 — 그동안 이 줄은 한 번도 안 됐다)
+    capture mcp_stage, trkclean
+    capture ado uninstall "stata-mcp"
 
     di as text "[Uninstall] Deleting files (PLUS):"
     forvalues i = 1/`nfiles' {

@@ -11,6 +11,7 @@
 *!   mcp_stage, others            서버에 붙은 Stata 수 → r(n) (Stata 의 copy 로 — curl 없이)
 *!   mcp_stage, clear [keep(판)]  업데이트 기록을 비운다 — 받아 둔 판 · 이전 판 보관본 · CURRENT · PREV (keep 판의 폴더와
 *!                                STAGED 는 남김). 깔린 프로그램(ado · 드론 · 서버)과 BASE 는 건드리지 않는다.
+*!   mcp_stage, trkclean [trk()]  stata.trk 의 stata-mcp 기록 중복 정리 — 마지막(최신) 한 건만 남김 (파일은 그대로)
 *!   mcp_stage, rollback          지난 판(PREV)을 다시 받아 둔 상태로 — 덮어쓰기는 apply 가 같은 길로 (서버는 늘 install --force).
 *!
 *! 드론 jar · 서버 실행 파일은 저장소가 아니라 GitHub Releases 첨부(판마다 태그)에서 받는다 — 판마다 주소가 따로라
@@ -21,8 +22,12 @@
 cap program drop mcp_stage
 program mcp_stage, rclass
     version 17.0
-    syntax [, GET APPLY ROLLBACK OTHERS ASSET CLEAR KEEP(string) BASE(string) VER(string) BRIDGEPORT(integer 8080)]
-    if "`clear'" != "" {
+    syntax [, GET APPLY ROLLBACK OTHERS ASSET CLEAR TRKCLEAN KEEP(string) BASE(string) VER(string) TRK(string) BRIDGEPORT(integer 8080)]
+    if "`trkclean'" != "" {
+        _mcp_stage_trkclean, trk(`"`trk'"')
+        return add
+    }
+    else if "`clear'" != "" {
         _mcp_stage_clear, keep(`"`keep'"')
         return add
     }
@@ -218,6 +223,8 @@ program _mcp_stage_apply, rclass
         if !`rc' {
             _mcp_stage_wr `"`d'/DONE_ADO"' ok
             local applied 1
+            * net install 이 stata-mcp 기록을 하나 더 쌓았다 — 최신 한 건만 남긴다
+            capture _mcp_stage_trkclean
         }
         else local pending `"`pending' ado(rc=`rc')"'
     }
@@ -380,6 +387,73 @@ program _mcp_stage_rollback, rclass
     * 되돌린 뒤에도 새 판은 알린다 (받을지는 사용자가 — 11-30 사용자 결정. 예전의 skip_update 는 없앰)
     return scalar ok = 1
     return local ver `"`prev'"'
+end
+
+* ─── stata.trk 의 stata-mcp 기록 중복 정리 ───────────────────────────────
+* net install 할 때마다 같은 이름(stata-mcp)의 기록이 쌓여, 여럿이면 ado uninstall stata-mcp 가 이름 모호로
+* 실패한다. 맨 마지막(가장 최근 설치) 한 건만 남기고 나머지 stata-mcp 기록을 지운다. 파일은 건드리지 않는다
+* (ado uninstall [번호] 는 같은 파일을 실제로 지운다 — 쓰지 않음). 기록 한 건 = "S …" 줄부터 "e" 줄까지.
+* 다른 패키지의 기록과 머리말은 한 글자도 바꾸지 않는다. 고치기 전 stata.trk.mcp-bak 으로 백업.
+cap program drop _mcp_stage_trkclean
+program _mcp_stage_trkclean, rclass
+    syntax [, TRK(string)]
+    return scalar removed = 0
+    if `"`trk'"' == "" local trk `"`c(sysdir_plus)'stata.trk"'
+    capture confirm file `"`trk'"'
+    if _rc exit
+    * 줄 처리는 Mata 로 — 설명 줄에 백틱 · 따옴표가 있어 매크로로 다루면 깨진다 (r(132) 실측)
+    tempfile new
+    local removed 0
+    capture mata: st_local("removed", strofreal(_mcp_stage_trk(st_local("trk"), st_local("new"))))
+    if _rc | `removed' == 0 exit
+    capture copy `"`trk'"' `"`trk'.mcp-bak"', replace
+    if _rc exit
+    capture copy `"`new'"' `"`trk'"', replace
+    if _rc exit
+    return scalar removed = `removed'
+end
+
+* stata.trk 를 읽어 stata-mcp 기록 중 마지막 한 건만 남긴 글을 out 에 쓰고, 지운 기록 수를 돌려준다 (0 = 쓸 것 없음)
+mata:
+real scalar _mcp_stage_trk(string scalar trk, string scalar out)
+{
+    string colvector L, O, B
+    real scalar i, n, tot, seen, inent, ismcp, fh
+
+    L = cat(trk)
+    n = rows(L)
+    tot = sum(L :== "N stata-mcp.pkg")
+    if (tot <= 1) return(0)
+    O = J(0, 1, "")
+    B = J(0, 1, "")
+    inent = 0
+    seen = 0
+    ismcp = 0
+    for (i = 1; i <= n; i++) {
+        if (!inent & substr(L[i], 1, 2) == "S ") {
+            inent = 1
+            B = J(0, 1, "")
+            ismcp = 0
+        }
+        if (inent) {
+            B = B \ L[i]
+            if (L[i] == "N stata-mcp.pkg") {
+                ismcp = 1
+                seen++
+            }
+            if (L[i] == "e") {
+                if (!ismcp | seen == tot) O = O \ B
+                inent = 0
+            }
+        }
+        else O = O \ L[i]
+    }
+    if (inent) O = O \ B
+    fh = fopen(out, "w")
+    for (i = 1; i <= rows(O); i++) fput(fh, O[i])
+    fclose(fh)
+    return(tot - 1)
+}
 end
 
 * ─── 기록 비우기 ─────────────────────────────────────────────────────────
