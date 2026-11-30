@@ -22,7 +22,7 @@
 cap program drop mcp_stage
 program mcp_stage, rclass
     version 17.0
-    syntax [, GET APPLY ROLLBACK OTHERS ASSET CLEAR TRKCLEAN KEEP(string) BASE(string) VER(string) TRK(string) BRIDGEPORT(integer 8080)]
+    syntax [, GET APPLY ROLLBACK OTHERS ASSET CLEAR TRKCLEAN SKIPSTAGED KEEP(string) BASE(string) VER(string) TRK(string) BRIDGEPORT(integer 8080)]
     if "`trkclean'" != "" {
         _mcp_stage_trkclean, trk(`"`trk'"')
         return add
@@ -40,7 +40,7 @@ program mcp_stage, rclass
         return add
     }
     else if "`get'" != "" {
-        _mcp_stage_get, base(`"`base'"')
+        _mcp_stage_get, base(`"`base'"') `skipstaged'
         return add
     }
     else if "`apply'" != "" {
@@ -56,7 +56,7 @@ end
 * ─── 받아 두기 ────────────────────────────────────────────────────────────
 cap program drop _mcp_stage_get
 program _mcp_stage_get, rclass
-    syntax [, BASE(string)]
+    syntax [, BASE(string) SKIPSTAGED]
     local ko = substr("`c(locale_ui)'", 1, 2) == "ko"   // Stata 화면 언어가 한국어면 업데이트 안내를 한글로
     return scalar ok = 0
     mcp_path
@@ -83,6 +83,22 @@ program _mcp_stage_get, rclass
         exit
     }
     local d `"`pkg'/`ver'"'
+    * skipstaged (mcp_setup, update 만 넘긴다): 같은 판을 이미 다 받아 두고 아직 덮어쓰지 않았으면 다시 받지 않는다 —
+    * 다시 받다 끊기면 받아 둔 것까지 무효가 되던 빈틈. 재시작 안내는 부른 쪽(mcp_setup_main)이 이어서 낸다.
+    * install · install clear · 0.14.1 에서 넘어올 때는 넘기지 않아 늘 전부 받는다.
+    if "`skipstaged'" != "" {
+        _mcp_stage_rd `"`pkg'/STAGED"'
+        if `"`r(v)'"' == `"`ver'"' {
+            capture confirm file `"`d'/READY"'
+            if !_rc {
+                if `ko' di as text "[Setup] v`ver' 는 이미 받아 두었습니다 (다시 받지 않음)"
+                else    di as text "[Setup] v`ver' is already downloaded (not downloading again)"
+                return scalar ok = 1
+                return local ver `"`ver'"'
+                exit
+            }
+        }
+    }
     capture mkdir `"`d'"'
     foreach m in READY DONE_ADO DONE_JAR DONE_SERVER DONE_HELPDB FORCE {
         capture erase `"`d'/`m'"'

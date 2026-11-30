@@ -57,7 +57,7 @@ program mcp_setup_main
     * 덮어쓰기는 이 세션에 드론이 올라오기 전에만 — 연결 중이면 재시작 뒤 첫 mcp_setup 이, 아니면 껍데기(mcp_setup)가 곧바로.
     * 옛 서버는 그 mcp_setup 이 판을 견줘 바꾼다 (Claude 는 브릿지가 다시 붙는다 — 그대로 둬도 된다).
     if "`update'`rollback'" != "" {
-        if "`update'" != "" mcp_stage, get base(`"`base'"')
+        if "`update'" != "" mcp_stage, get base(`"`base'"') skipstaged
         else                mcp_stage, rollback
         if r(ok) != 1 exit
         local ver `"`r(ver)'"'

@@ -1,15 +1,9 @@
 ---
 name: stata-graph-export
-description: "Stata 메모리의 그래프를 PNG 파일로 export"
+description: "/stata-graph-export 전용 — exportGraph 로 Stata 메모리의 그래프를 PNG 파일로 저장. 자연어 요청에는 쓰지 않음."
 ---
 
 # stata-graph-export
-
-## 지침
-- 이미지 비전인식 및 분석은 사용자 요청이 있을 경우에만 진행
-- 그래프 분석이 필요할 때 AskUserQuestion 으로 사용자 확인:
-	1. question: "그래프를 Claude 가 인지하고 분석하도록 할까요?(vision 토큰 사용)"
-	2. options: ["네", "아니오"]
 
 ## 실행
 - `stata-graph-export [name]` 호출 시 아래 tool을 즉시 실행:
