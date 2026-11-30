@@ -486,7 +486,8 @@ program _mcp_stage_clear, rclass
             local ++n
         }
     }
-    foreach k in CURRENT PREV {
+    * ROLLBACK_NOTICED — 서버가 되돌린 판 안내를 한 번 했다는 기록 (getStataInfo update)
+    foreach k in CURRENT PREV ROLLBACK_NOTICED {
         capture erase `"`pkg'/`k'"'
     }
     if `"`keep'"' == "" capture erase `"`pkg'/STAGED"'

@@ -11,6 +11,7 @@
 *!   mcp_setup, reset      // 드론 · 서버 내렸다 다시 연결
 *!   mcp_setup, shutdown   // 이 Stata 의 드론 종료 (서버는 마지막 Stata 가 빠지면 스스로 종료)
 *!   mcp_setup, status     // 연결 상태 · 주소 · 포트 · 설정 · 로그 (연결할 때는 "Connecting .... done" 한 줄만 낸다)
+*!   mcp_setup, status version  // 판만 — Installed · Downloaded · Previous (/stata-setup 의 되돌림 판정)
 *!   mcp_setup, name(agent1) bridgeport(8090) droneport(9001)   // 연결 옵션
 *!   mcp_setup, update     // 새 판을 받아 둔다 — 연결 중에도 된다. 연결 전이면 곧바로, 연결 중이면 Stata 재시작 뒤 첫 mcp_setup 이 덮어쓴다
 *!   mcp_setup, rollback   // 지난 판으로 (덮어쓰기는 update 와 같은 길). 되돌린 판까지는 업데이트 알림을 끈다

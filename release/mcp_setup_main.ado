@@ -10,7 +10,7 @@
 cap program drop mcp_setup_main
 program mcp_setup_main
     version 17.0
-    syntax [, INSTALL CLEAR UPDATEDB UPDATE ROLLBACK UPDATECHECK(string) SERVER STATUS ///
+    syntax [, INSTALL CLEAR UPDATEDB UPDATE ROLLBACK UPDATECHECK(string) SERVER STATUS VERSION ///
               RESET SHUTDOWN NAME(string) BRIDGEPORT(integer 8080) DRONEPORT(integer 0)]
 
     local ko = substr("`c(locale_ui)'", 1, 2) == "ko"   // Stata 화면 언어가 한국어면 업데이트 안내를 한글로
@@ -27,8 +27,10 @@ program mcp_setup_main
     }
 
     * ─── status: 연결 상태 · 설정 · 로그 (아무것도 바꾸지 않는다) ──
+    * status version = 판 칸(Installed · Downloaded · Previous)만 — /stata-setup 의 되돌림 판정 · 판만 볼 때
     if "`status'" != "" {
-        _mcp_setup_status, base("`base'") bridgeport(`bridgeport')
+        if "`version'" != "" _mcp_setup_verinfo
+        else _mcp_setup_status, base("`base'") bridgeport(`bridgeport')
         exit
     }
 
@@ -473,7 +475,44 @@ program _mcp_setup_status
     if "`brief'" == "" di as text `"`in'News{col `c'}{browse "`news'":`news'}"'
     if "`brief'" != "" exit
 
-    * ── 업데이트 — 깔린 판 · 받아 두고 아직 안 깐 판 · 되돌릴 판 · 서버/드론 판 (~/.stata_mcp/pkg) ──
+    * ── 업데이트 — 판 칸 (_mcp_setup_verinfo) + 서버/드론 판 ──
+    _mcp_setup_verinfo
+    local sd "v`sver' / "
+    if `"`sver'"' == "" local sd "- / "
+    if "`mcpd_run'" == "1" local sd "`sd'v`mcpd_ver'"
+    else                   local sd "`sd'-"
+    if `"`sver'"' != "" & "`mcpd_run'" == "1" & `"`sver'"' != `"`mcpd_ver'"' local sd "`sd'  (mismatch)"
+    di as text `"    Server/Drone{col 20}`sd'"'
+
+    di as text ""
+    di as text "  Settings · Logs"
+    di as text `"    Settings file{col 20}`props'"'
+    di as text `"    Server logs{col 20}`cfg'/server-logs/"'
+    if "`mcpd_run'" == "1" di as text `"    Drone log{col 20}`mcpd_log'"'
+    * 작업 지침 · 시작 문서 — Claude 의 instruction 도구가 읽고 쓴다 (없으면 서버의 기본 문서, <이름>.off 가 있으면 꺼짐)
+    foreach d in instruction start {
+        local f "default text"
+        capture confirm file `"`cfg'/`d'.md"'
+        if !_rc local f `"`cfg'/`d'.md"'
+        capture confirm file `"`cfg'/`d'.off"'
+        local st = cond(_rc, "on", "off")
+        local lbl = cond("`d'" == "instruction", "Instructions", "Start steps")
+        di as text `"    `lbl'{col 20}`st' · `f'"'
+    }
+    di as text `"    Update check{col 20}`upd' · auto-stop `wd'"'
+    di as text ""
+    di as text "  License"
+    di as text "    Free for personal and non-commercial research and education use."
+    local lic "https://github.com/mhjung0822/stata-mcp/blob/main/LICENSE"
+    di as text `"    Terms{col 20}{browse "`lic'":`lic'}"'
+    di as text `"    Contact{col 20}{browse "mailto:mhjung0822@gmail.com":mhjung0822@gmail.com}"'
+end
+
+* 판 칸 — 깔린 판 · 받아 두고 아직 안 깐 판 · 되돌릴 판 (~/.stata_mcp/pkg). status 와 status version 이 같이 쓴다.
+* /stata-setup 은 Previous 가 새 판과 같으면(되돌린 판) 자동으로 받지 않는다.
+cap program drop _mcp_setup_verinfo
+program _mcp_setup_verinfo
+    version 17.0
     * 업데이트 · 재시작 · 되돌리기 뒤에 이 칸 하나로 제대로 됐는지 본다.
     mcp_path
     local pkgd `"`r(pkg)'"'
@@ -513,35 +552,6 @@ program _mcp_setup_status
     else                   di as text `"    Downloaded{col 20}-"'
     if `"`uPREV'"' != ""   di as text `"    Previous{col 20}v`uPREV' · {stata mcp_setup, rollback:mcp_setup, rollback}"'
     else                   di as text `"    Previous{col 20}-"'
-    local sd "v`sver' / "
-    if `"`sver'"' == "" local sd "- / "
-    if "`mcpd_run'" == "1" local sd "`sd'v`mcpd_ver'"
-    else                   local sd "`sd'-"
-    if `"`sver'"' != "" & "`mcpd_run'" == "1" & `"`sver'"' != `"`mcpd_ver'"' local sd "`sd'  (mismatch)"
-    di as text `"    Server/Drone{col 20}`sd'"'
-
-    di as text ""
-    di as text "  Settings · Logs"
-    di as text `"    Settings file{col 20}`props'"'
-    di as text `"    Server logs{col 20}`cfg'/server-logs/"'
-    if "`mcpd_run'" == "1" di as text `"    Drone log{col 20}`mcpd_log'"'
-    * 작업 지침 · 시작 문서 — Claude 의 instruction 도구가 읽고 쓴다 (없으면 서버의 기본 문서, <이름>.off 가 있으면 꺼짐)
-    foreach d in instruction start {
-        local f "default text"
-        capture confirm file `"`cfg'/`d'.md"'
-        if !_rc local f `"`cfg'/`d'.md"'
-        capture confirm file `"`cfg'/`d'.off"'
-        local st = cond(_rc, "on", "off")
-        local lbl = cond("`d'" == "instruction", "Instructions", "Start steps")
-        di as text `"    `lbl'{col 20}`st' · `f'"'
-    }
-    di as text `"    Update check{col 20}`upd' · auto-stop `wd'"'
-    di as text ""
-    di as text "  License"
-    di as text "    Free for personal and non-commercial research and education use."
-    local lic "https://github.com/mhjung0822/stata-mcp/blob/main/LICENSE"
-    di as text `"    Terms{col 20}{browse "`lic'":`lic'}"'
-    di as text `"    Contact{col 20}{browse "mailto:mhjung0822@gmail.com":mhjung0822@gmail.com}"'
 end
 
 cap program drop _mcp_setup_connect

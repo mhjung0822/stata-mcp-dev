@@ -1,7 +1,7 @@
 {
   "name": "stata-mcp-dev",
   "displayName": "Stata MCP (dev)",
-  "version": "0.14.2-dev.202611301955",
+  "version": "0.14.2-dev.202612010743",
   "description": "[개발용] Stata MCP 연결 + 슬래시 스킬 11종 — 동봉 실행 파일이 MCP 서버를 띄우고 Stata 에 붙는다 (Stata 에서 mcp_connect).",
   "author": {
     "name": "mhjung0822"
