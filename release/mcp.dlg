@@ -4,7 +4,7 @@
     호출:  db mcp   (또는 mcp)
 
     탭 둘:
-      「Stata MCP」 평소 쓰는 것 — 연결 · 열기(변수 창 · push 앱 · 사용법) · 업데이트
+      「Stata MCP」 평소 쓰는 것 — 연결 · 열기(Stata MCP 앱 · 사용법) · 업데이트
       「설정」      가끔 바꾸는 것 — 포트 · 자동 종료 · 업데이트 확인 · 관리(도움말 DB · 제거)
 
     각 버튼은 onpush(program ...) 으로 아래 PROGRAM 블록을 실행하고,
@@ -33,18 +33,16 @@ BEGIN
              onpush(program do_status)
 
   GROUPBOX gb_open   10    95  360   56,  label("열기")
-  BUTTON   bt_vars   20    115 108   24,  label("변수 창")          ///
-             onpush(program do_vars)
-  BUTTON   bt_push   136   115 108   24,  label("push 앱")         ///
-             onpush(program do_push)
+  BUTTON   bt_app    20    115 224   24,  label("Stata MCP 앱")     ///
+             onpush(program do_app)
   BUTTON   bt_guide  252   115 108   24,  label("사용법")           ///
              onpush(program do_guide)
 
   GROUPBOX gb_upd    10    157 360   96,  label("업데이트")
-  BUTTON   bt_upd    20    177 340   24,  label("새 버전으로 업데이트")  ///
+  BUTTON   bt_upd    20    177 340   24,  label("새 버전 받아 두기")  ///
              onpush(program do_update)
-  TEXT     tx_upd1   20    207 340   .,   label("Stata 와 Claude 를 모두 종료하고 트레이(메뉴 막대)의")
-  TEXT     tx_upd2   20    225 340   .,   label("아이콘이 사라진 뒤, Stata 를 켜고 연결하기 전에 누르세요.")
+  TEXT     tx_upd1   20    207 340   .,   label("연결된 채로 눌러도 됩니다. 받아 둔 뒤 편할 때")
+  TEXT     tx_upd2   20    225 340   .,   label("Stata 를 다시 열고 mcp_setup 하면 바뀝니다.")
 END
 
 DIALOG settings, tabtitle("설정")
@@ -113,19 +111,11 @@ BEGIN
   stata
 END
 
-PROGRAM do_vars
+PROGRAM do_app
 BEGIN
   put "view browse http://127.0.0.1:"
   put settings.sp_bp
-  put "/vars"
-  stata
-END
-
-PROGRAM do_push
-BEGIN
-  put "view browse http://127.0.0.1:"
-  put settings.sp_bp
-  put "/pushes"
+  put "/app"
   stata
 END
 
