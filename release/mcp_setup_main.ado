@@ -467,8 +467,7 @@ program _mcp_setup_status
     if `srun' {
         * 스트림(streamable HTTP) MCP 주소 — 브릿지 없이 직접 붙는 클라이언트용. 브라우저로 여는 주소가 아니라 링크로 만들지 않는다
         di as text `"`in'MCP endpoint{col `c'}`url'/mcp"'
-        di as text `"`in'Vars page{col `c'}{browse "`url'/vars":`url'/vars}"'
-        di as text `"`in'Push app{col `c'}{browse "`url'/pushes":`url'/pushes}"'
+        di as text `"`in'App{col `c'}{browse "`url'/app":`url'/app}"'
     }
     di as text `"`in'Guide{col `c'}{browse "`guide'":`guide'}"'
     * 소식 페이지는 상태 화면에만 — 연결할 때는 새 글이 있을 때 드론이 구분선 아래에 낸다
