@@ -440,8 +440,8 @@ program _mcp_setup_status
 
     * ── 출력 ──
     local url "http://127.0.0.1:`bridgeport'"
-    local guide "https://mhjung0822.github.io/stata-mcp/guide/"
-    local news "https://mhjung0822.github.io/stata-mcp/news/"   // 버전별 바뀐 것 · 공지 (한 페이지)
+    local guide "https://mhjung0822.github.io/stata-mcp-dev/guide/"
+    local news "https://mhjung0822.github.io/stata-mcp-dev/news/"   // 버전별 바뀐 것 · 공지 (한 페이지)
     local in "    "
     local c 20
     if "`brief'" != "" {

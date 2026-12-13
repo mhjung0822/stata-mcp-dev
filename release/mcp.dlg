@@ -121,7 +121,7 @@ END
 
 PROGRAM do_guide
 BEGIN
-  put "view browse https://mhjung0822.github.io/stata-mcp/guide/"
+  put "view browse https://mhjung0822.github.io/stata-mcp-dev/guide/"
   stata
 END
 

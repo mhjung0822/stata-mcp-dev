@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stata MCP 소식</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+html { color-scheme: light; }
+body { margin: 0; font-size: 14px; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* 배치: 한 줄 폭의 문서. 위에 두 구역(업데이트 · 공지)으로 가는 칩, 아래로 버전별 묶음이 최신부터 쌓인다. 사용법 페이지와 같은 색 · 글꼴. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --sunken: #e9edf2;
+  --ink: #17212d;
+  --muted: #5b6878;
+  --line: #d5dbe3;
+  --accent: #1a476f;
+  --accent-soft: #dfe9f3;
+  --on-accent: #ffffff;
+  --results-bg: #fbfcfd;
+  --cmd: #b5532c;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #19212a; --sunken: #212b36; --ink: #e6ebf1; --muted: #9aa7b6;
+    --line: #2e3a47; --accent: #8fbde6; --accent-soft: #223649; --on-accent: #0f1a25;
+    --results-bg: #141b23; --cmd: #e58d68; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #19212a; --sunken: #212b36; --ink: #e6ebf1; --muted: #9aa7b6;
+  --line: #2e3a47; --accent: #8fbde6; --accent-soft: #223649; --on-accent: #0f1a25;
+  --results-bg: #141b23; --cmd: #e58d68; color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 24px;
+}
+h1, h2, h3, h4, p, ul, ol { margin: 0; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 21px; font-weight: 600; text-wrap: balance; }
+h3 { font-size: 17px; font-weight: 600; }
+h4 { font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: 13px; color: var(--cmd); overflow-wrap: anywhere; }
+
+.top { display: flex; flex-direction: column; gap: 6px; }
+.top p { color: var(--muted); }
+.beta { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 11.5px; font-weight: 500; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 0 7px; letter-spacing: 0.02em; }
+.draft { align-self: flex-start; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 1px 8px; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.jump a { font-size: 13.5px; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 14px; background: var(--surface); }
+.jump a:hover { border-color: var(--accent); }
+
+.section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.release { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+.release-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.release-head .ver { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
+.release-head .date { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.block { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.changes { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.changes li { display: flex; flex-direction: column; gap: 2px; border-left: 3px solid var(--accent-soft); padding-left: 14px; }
+.changes b { font-weight: 600; }
+.changes span { color: var(--muted); font-size: 14px; }
+
+.results { background: var(--results-bg); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
+.results pre { margin: 0; padding: 12px 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; white-space: pre; color: var(--ink); font-variant-numeric: tabular-nums; }
+.results .c { color: var(--accent); font-weight: 500; }
+
+.steps { padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+.steps li::marker { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.steps small { display: block; color: var(--muted); font-size: 13.5px; }
+.item { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.item p { color: var(--ink); }
+.item h4 { margin-top: 4px; }
+.release > .item { border-top: 1px solid var(--line); padding-top: 22px; }
+.release > h4 + .item { border-top: 0; padding-top: 0; }
+.ba div:has(> .was) > span:last-child { color: var(--muted); }
+.item > h3 code { color: inherit; font-size: 0.92em; }
+.item > h3 { font-size: 19.5px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 2px; }
+.item > h3::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 10px; vertical-align: 3px; }
+.item .note { color: var(--ink); font-size: 14px; background: #fdecec; border-left: 3px solid #c0392b; border-radius: 4px; padding: 10px 14px; }
+.item .foot-note { color: var(--muted); font-size: 13px; margin-top: -4px; }
+.item .note strong { font-weight: 700; }
+.item .note b { color: #c0392b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .item .note { background: #3a1f1f; border-left-color: #e57373; } :root:not([data-theme="light"]) .item .note b { color: #e57373; } }
+.ba { display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; }
+.ba div { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.ba .was, .ba .now { font-size: 12px; font-weight: 500; border-radius: 4px; text-align: center; padding: 0 6px; }
+.ba .was { color: var(--muted); background: var(--sunken); }
+.ba .now { color: var(--accent); background: var(--accent-soft); }
+.ref { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; color: var(--muted); }
+.ref b { font-weight: 600; }
+.ref p { color: var(--muted); }
+.ref p b { color: var(--ink); }
+.how { display: flex; flex-direction: column; gap: 6px; }
+.how h5 { margin: 0; font-size: 14px; font-weight: 600; }
+
+.notices { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.notices li { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 4px 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+.notices li:last-child { border-bottom: 0; }
+.notices time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.notices div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.notices b { font-weight: 600; }
+.notices span { color: var(--muted); font-size: 14px; }
+
+.foot { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 480px) {
+  h1 { font-size: 22px; }
+  .release { padding: 18px 16px 20px; }
+  .notices li { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="draft">0.15.0 은 곧 배포됩니다</span>
+    <h1>Stata MCP 소식</h1>
+    <p>최신 버전에서 바뀐 것과 지금 공지입니다. 지난 버전은 <a href="https://github.com/mhjung0822/stata-mcp/blob/main/CHANGELOG.md">변경 기록</a>에 있습니다.</p>
+    <nav class="jump" aria-label="구역">
+      <a href="#update">업데이트</a>
+      <a href="#notice">공지</a>
+    </nav>
+  </header>
+
+  <section class="section" id="update">
+    <h2>업데이트</h2>
+
+    <article class="release">
+      <div class="release-head">
+        <span class="ver">0.15.0</span>
+        <span class="date">배포 예정</span>
+      </div>
+
+      <h4>바뀐 것</h4>
+
+      <div class="item">
+        <h3>사용법 추가</h3>
+        <p>Stata MCP 에 어떤 기능이 있는지, 각 기능을 어떻게 쓰는지 보여 주는 도움말이 생겼습니다. 하고 싶은 일을 고르면 Claude 에게 뭐라고 말하면 되는지도 보여 줍니다. <b>아래 바뀐 내용과 새로 생긴 기능을 자세히 알고 싶으면 <a href="../guide/">사용법</a>을 보세요.</b></p>
+      </div>
+
+      <div class="item">
+        <h3>조사자료 메타 검색 추가<span class="beta">베타*</span></h3>
+        <p>조사 자료의 변수 · 측정 방식(문항 · 보기 · 결측 코드)과 분석용 자료를 만드는 Stata 명령어를 Claude 에게 물어봅니다. <b>한국의료패널</b>(2기 1~6차)과 <b>한국아동패널</b>(1~16차, 자료 작성 명령어는 준비 중)이 들어 있습니다.</p>
+        <p class="foot-note">* 원자료와, 원자료를 직접 가공해 만든 통계량은 제공하지 않습니다.</p>
+        <h4>이렇게 물어봅니다</h4>
+        <div class="results"><pre><span class="c">나</span>  의료패널에서 흡연 관련 변수 찾아 줘
+<span class="c">Claude</span>  가구원 데이터 · 건강생활 습관 영역에 14개가 있습니다. 1~6차 모두 조사됐습니다.
+        s1 평생 흡연 여부 · s3 현재 매일·가끔·과거 흡연 여부 · s4 현재 매일 흡연량 …
+
+<span class="c">나</span>  s3 은 어떻게 측정했어?
+<span class="c">Claude</span>  문항 5-2 「현재 일반담배(궐련)를 피우십니까?」
+        1 현재 매일 피움 · 2 가끔 피움 · 3 과거에는 피웠으나 현재는 피우지 않음
+        -9 모름/무응답
+        응답 대상: 만 19세 이상 중 평생 흡연 경험이 있는 사람 (s1 에서 없음이면 묻지 않음)
+
+<span class="c">나</span>  Stata 로 어떻게 만들어?
+<span class="c">Claude</span>  차수별 가구원 파일(a_ind ~ f_ind)에 있습니다. -9 는 결측으로 바꿉니다.
+        s3 은 평생 한 번이라도 피운 사람에게만 물었으니(s1 이 3 이면 비어 있음), 흡연율은
+        s1 과 함께 정합니다. 현재흡연 = 평생 5갑 이상(s1 = 2) 이면서 지금 매일 · 가끔 피움(s3 = 1, 2).
+        6차 자료라면 이렇게 만듭니다.
+
+<span class="c">global khp "C:/data/khp"
+use "$khp/f_ind.dta", clear
+mvdecode s1 s3, mv(-9 = .)
+generate smoker = 0 if !missing(s1)
+replace smoker = 1 if s1 == 2 &amp; inlist(s3, 1, 2)</span></pre></div>
+        <p class="note"><b>* 베타</b> — <strong>조사자료 메타 검색은 JasonTG 가 제공하는 서비스로, 조사 기관과의 협의나 회사 정책에 따라 언제든지 제공이 바뀌거나 중단될 수 있어 베타로 둡니다.</strong></p>
+      </div>
+
+      <div class="item">
+        <h3>Stata MCP 앱 통합 · push 자동 받기</h3>
+        <div class="ba">
+          <div><span class="was">전</span><span>변수 창 · push 창이 따로 열렸고, push 자동 받기는 꺼져 있었습니다.</span></div>
+          <div><span class="now">지금</span><span>변수 · push · workflow 앱이 한 화면의 탭으로 모였고, push 는 자동으로 받습니다.</span></div>
+        </div>
+        <p>"앱 열어 줘" 라고 하면 열립니다. push 는 JasonTG 가 중계 서버를 제공해 따로 설정하지 않아도 처음부터 자동으로 받습니다. 끄려면 설정 → push.</p>
+      </div>
+
+      <div class="item">
+        <h3>설정 추가</h3>
+        <p>앱 화면 오른쪽에 설정 탭이 새로 생겼습니다. 시작 지침 · 작업 지침 · push 받기 · 업데이트 · 공지를 여기서 보고 바꿉니다.</p>
+        <p><b>지침 체계도 바뀌었습니다.</b> 예전에는 시작할 때 하는 일이 고정돼 있었고, 지침은 <code>stata-instruction</code> 스킬을 계정에 올려 써서 고치기 번거로웠습니다. 이제는 시작 지침과 작업 지침을 설정에서 한곳에 모아 관리하므로, 내 방식에 맞게 마음대로 고칠 수 있습니다. 예전 <code>stata-instruction</code> 스킬은 지침과 겹치니 지워 주세요.</p>
+      </div>
+
+      <div class="item">
+        <h3><code>/stata-setup</code> 으로 저장된 설정 및 지침대로 시작</h3>
+        <div class="ba">
+          <div><span class="was">전</span><span>시작할 때 하는 일(작업 폴더 · 변수 창 묻기)이 고정돼 있어 바꿀 수 없었습니다.</span></div>
+          <div><span class="now">지금</span><span>Stata 에서 <code>mcp_setup</code>, Claude 에서 <code>/stata-setup</code> 하면 저장된 설정 · 시작 지침 · 작업 지침을 불러와 그대로 시작합니다. 셋 다 대화나 설정 탭에서 내 방식대로 고칠 수 있습니다.</span></div>
+        </div>
+        <p>기본 시작 지침에는 Stata 결과 창과 Claude 채팅에 고양이가 서로 인사하는 것이 들어 있습니다. <b>양쪽에 고양이가 보이면 잘 연결된 것입니다.</b></p>
+        <h4>시작 지침 예시 — 고양이 인사</h4>
+        <div class="results"><pre><span class="c">Stata 결과 창</span>
+   /\_/\
+ _( o.o )_
+|  U   U  |   "안녕 Stata, 나는 Claude 야."
+|_________|
+
+<span class="c">Claude 채팅</span>
+  /\_/\      .------------.
+ ( o.o )     | y = a + bx |   "안녕 Claude! 나는 Stata, 19 살이야."
+  /| |\______'------------'</pre></div>
+      </div>
+
+      <div class="item">
+        <h3>토큰 사용량 최적화</h3>
+        <p>도구와 <code>/</code> 명령을 정리해 Claude 가 대화마다 읽는 Stata 도구 분량이 0.14.1 보다 24% 줄었습니다. 줄어든 만큼 조사자료 메타 검색 도구가 들어갔습니다.</p>
+        <h4>/ 명령은 이렇게 바뀌었습니다</h4>
+        <div class="ba">
+          <div><span class="was">없어짐</span><span><code>/stata-vars</code> · <code>/stata-push</code> · <code>/stata-workflow</code> · <code>/stata-help</code> · <code>/stata-data-context</code> · <code>/stata-data-fullcontext</code> · <code>/stata-graph-export</code> — "변수 창 열어 줘", "regress 도움말 찾아 줘" 처럼 말로 하면 됩니다.</span></div>
+          <div><span class="now">새로</span><span><code>/stata-app</code> — 앱을 엽니다.</span></div>
+          <div><span class="was">그대로</span><span><code>/stata-setup</code> · <code>/stata-exec</code> · <code>/stata-async</code> · <code>/stata-pull</code></span></div>
+        </div>
+      </div>
+
+      <div class="item">
+        <h3>업데이트가 쉬워졌습니다</h3>
+        <div class="ba">
+          <div><span class="was">전</span><span>Stata 결과 창에 한 줄뿐이었고, 업데이트하려면 Stata · Claude 를 모두 끄고 트레이 아이콘까지 확인해야 했습니다.</span></div>
+          <div><span class="now">지금</span><span>Claude 가 알려 주고 받아 둡니다. 편할 때 Stata 를 다시 열고 <code>mcp_setup</code> 만 하면 끝입니다.</span></div>
+        </div>
+        <p>새 버전이나 공지가 있으면 <code>/stata-setup</code> 할 때 Claude 가 알려 줍니다. "받아 줘" 하면 대신 받아 두고, 문제가 있으면 앱의 설정 → 업데이트 · 공지에서 이전 버전으로 되돌립니다.</p>
+        <div class="ref">
+          <b>참고 — 0.14.1 에서 올릴 때 (이번 한 번만)</b>
+          <p>Stata 를 다시 시작해 연결 전에 <code>mcp_setup, update</code> → Stata 를 한 번 더 다시 시작하고 <code>mcp_setup</code>(Server · Drone 이 v0.15.0 이면 끝). 플러그인은 마켓플레이스로 설치했다면 자동으로 올라갑니다. <b>앞으로는 이 절차가 필요 없습니다.</b></p>
+        </div>
+      </div>
+
+    </article>
+  </section>
+
+  <section class="section" id="notice">
+    <h2>공지</h2>
+    <ul class="notices">
+      <li>
+        <time datetime="2026-11-29">2026-11-29</time>
+        <div>
+          <b>Claude 플러그인은 마켓플레이스로 설치하세요</b>
+          <span>마켓플레이스로 설치하면 새 버전이 나올 때 자동으로 업데이트됩니다. 방법은 <a href="https://github.com/mhjung0822/stata-mcp/blob/main/INSTALL.md">설치 안내</a>에 있습니다.</span>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <p class="foot">이 페이지는 앱의 설정 → 업데이트 · 공지, 또는 Stata 의 <code>mcp_setup, status</code> 의 News 줄에서 다시 엽니다. 지난 버전은 <a href="https://github.com/mhjung0822/stata-mcp/blob/main/CHANGELOG.md">변경 기록</a>, 사용법은 <a href="https://mhjung0822.github.io/stata-mcp-dev/guide/">사용법 페이지</a>에 있습니다.<br>push 중계와 조사자료 메타 검색의 운영 비용은 JasonTG 가 부담하고 있습니다. 제공 방식은 회사 정책에 따라 바뀔 수 있습니다.</p>
+</div>
+</body>
+</html>
