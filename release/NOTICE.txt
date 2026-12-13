@@ -1,0 +1,2 @@
+You are on the beta — it previews what goes into the next release (0.15.0). Please report anything odd to the developer.
+What changed: https://mhjung0822.github.io/stata-mcp-dev/news/

@@ -414,6 +414,7 @@ program _mcp_setup_status
     local upd "on"
     local wd "on"
     local grace "1"
+    local pages "https://mhjung0822.github.io/stata-mcp-dev/"   // 뉴스 · 사용법 — 베타 패키지는 pack-dev 가 베타 주소로 바꾼다. 설정 NEWS_URL 이 우선
     capture confirm file `"`props'"'
     if _rc local props "(none yet)"
     else {
@@ -430,6 +431,13 @@ program _mcp_setup_status
                     if "`k'" == "UPDATE_CHECK" & inlist("`v'", "off", "false", "0") local upd "off"
                     if "`k'" == "stata.mcp.watchdog.enabled" & inlist("`v'", "false", "off", "0") local wd "off"
                     if "`k'" == "stata.mcp.watchdog.grace-seconds" & "`v'" != "" local grace "`v'"
+                    if "`k'" == "NEWS_URL" {
+                        local u = strtrim(subinstr(substr(`"`l'"', `eq' + 1, .), `"""', "", .))
+                        if substr(`"`u'"', 1, 8) == "https://" | substr(`"`u'"', 1, 7) == "http://" {
+                            if substr(`"`u'"', -1, 1) != "/" local u `"`u'/"'
+                            local pages `"`u'"'
+                        }
+                    }
                 }
                 file read `pf' line
             }
@@ -440,8 +448,8 @@ program _mcp_setup_status
 
     * ── 출력 ──
     local url "http://127.0.0.1:`bridgeport'"
-    local guide "https://mhjung0822.github.io/stata-mcp-dev/guide/"
-    local news "https://mhjung0822.github.io/stata-mcp-dev/news/"   // 버전별 바뀐 것 · 공지 (한 페이지)
+    local guide `"`pages'guide/"'
+    local news `"`pages'news/"'   // 버전별 바뀐 것 · 공지 (한 페이지)
     local in "    "
     local c 20
     if "`brief'" != "" {
