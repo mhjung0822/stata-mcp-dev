@@ -488,7 +488,7 @@ program _mcp_setup_status
     di as text `"    Settings file{col 20}`props'"'
     di as text `"    Server logs{col 20}`cfg'/server-logs/"'
     if "`mcpd_run'" == "1" di as text `"    Drone log{col 20}`mcpd_log'"'
-    * 작업 지침 · 시작 문서 — Claude 의 instruction 도구가 읽고 쓴다 (없으면 서버의 기본 문서, <이름>.off 가 있으면 꺼짐)
+    * 작업 지침 · 시작 지침 — Claude 의 instruction 도구가 읽고 쓴다 (없으면 서버의 기본 문서, <이름>.off 가 있으면 꺼짐)
     foreach d in instruction start {
         local f "default text"
         capture confirm file `"`cfg'/`d'.md"'
