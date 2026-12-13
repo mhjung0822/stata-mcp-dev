@@ -143,7 +143,6 @@ code { font-family: var(--mono); font-size: 13px; color: var(--cmd); overflow-wr
     <article class="release">
       <div class="release-head">
         <span class="ver">0.15.0</span>
-        <span class="date">배포 예정</span>
       </div>
 
       <h4>바뀐 것</h4>
@@ -155,8 +154,8 @@ code { font-family: var(--mono); font-size: 13px; color: var(--cmd); overflow-wr
 
       <div class="item">
         <h3>조사자료 메타 검색 추가<span class="beta">베타*</span></h3>
-        <p>조사 자료의 변수 · 측정 방식(문항 · 보기 · 결측 코드)과 분석용 자료를 만드는 Stata 명령어를 Claude 에게 물어봅니다. <b>한국의료패널</b>(2기 1~6차)과 <b>한국아동패널</b>(1~16차, 자료 작성 명령어는 준비 중)이 들어 있습니다.</p>
-        <p class="foot-note">* 원자료와, 원자료를 직접 가공해 만든 통계량은 제공하지 않습니다.</p>
+        <p>조사 자료의 변수 · 측정 방식(문항 · 보기 · 결측 코드)과 분석용 자료를 만드는 Stata 명령어를 Claude 에게 물어봅니다. <b>한국의료패널</b>(2기 1~6차)과 <b>한국아동패널</b>(1~16차)이 들어 있습니다.</p>
+        <p class="foot-note">* 원자료와, 원자료를 직접 가공해 만든 통계량은 제공하지 않습니다.<br>※ 한국아동패널은 메타정보(변수 찾기 · 측정 방식)는 쓸 수 있지만 아직 검증 중이고, 자료 작성 명령어는 준비 중입니다.</p>
         <h4>이렇게 물어봅니다</h4>
         <div class="results"><pre><span class="c">나</span>  의료패널에서 흡연 관련 변수 찾아 줘
 <span class="c">Claude</span>  가구원 데이터 · 건강생활 습관 영역에 14개가 있습니다. 1~6차 모두 조사됐습니다.
@@ -237,7 +236,7 @@ replace smoker = 1 if s1 == 2 &amp; inlist(s3, 1, 2)</span></pre></div>
         <p>새 버전이나 공지가 있으면 <code>/stata-setup</code> 할 때 Claude 가 알려 줍니다. "받아 줘" 하면 대신 받아 두고, 문제가 있으면 앱의 설정 → 업데이트 · 공지에서 이전 버전으로 되돌립니다.</p>
         <div class="ref">
           <b>참고 — 0.14.1 에서 올릴 때 (이번 한 번만)</b>
-          <p>Stata 를 다시 시작해 연결 전에 <code>mcp_setup, update</code> → Stata 를 한 번 더 다시 시작하고 <code>mcp_setup</code>(Server · Drone 이 v0.15.0 이면 끝). 플러그인은 마켓플레이스로 설치했다면 자동으로 올라갑니다. <b>앞으로는 이 절차가 필요 없습니다.</b></p>
+          <p>Stata 를 다시 시작해 연결 전에 <code>mcp_setup, update</code> → Stata 를 한 번 더 다시 시작하고 <code>mcp_setup</code>(Server · Drone 이 v0.15.0 이면 Stata 쪽은 끝) → <b>플러그인도 업데이트</b>(이번 판은 스킬이 바뀌어 꼭 필요 — Claude 는 마켓플레이스에서, ChatGPT 는 플러그인 업데이트). <b>앞으로는 이 절차가 필요 없습니다.</b></p>
         </div>
       </div>
 
@@ -248,10 +247,10 @@ replace smoker = 1 if s1 == 2 &amp; inlist(s3, 1, 2)</span></pre></div>
     <h2>공지</h2>
     <ul class="notices">
       <li>
-        <time datetime="2026-11-29">2026-11-29</time>
+        <time datetime="2026-12-13">2026-12-13</time>
         <div>
-          <b>Claude 플러그인은 마켓플레이스로 설치하세요</b>
-          <span>마켓플레이스로 설치하면 새 버전이 나올 때 자동으로 업데이트됩니다. 방법은 <a href="https://github.com/mhjung0822/stata-mcp/blob/main/INSTALL.md">설치 안내</a>에 있습니다.</span>
+          <b>0.15.0 은 플러그인도 업데이트하세요</b>
+          <span>Stata 쪽을 0.15.0 으로 올린 뒤 플러그인도 업데이트합니다. Claude 는 마켓플레이스에서 Stata MCP 를 업데이트(Check for updates)하고, 자동 업데이트(Sync automatically)를 켜 두면 다음부터는 새 버전이 나올 때 알아서 올라갑니다(처음엔 꺼져 있습니다). ChatGPT 는 플러그인을 업데이트합니다(다시 설치할 필요 없음). 아직 파일로 설치했다면 <a href="https://github.com/mhjung0822/stata-mcp/blob/main/INSTALL.md">설치 안내</a>대로 마켓플레이스로 옮기세요.</span>
         </div>
       </li>
     </ul>
